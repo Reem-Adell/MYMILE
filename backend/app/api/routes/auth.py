@@ -8,7 +8,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.core import database
-from app.core.premium import PLAN_FREE, PLAN_PREMIUM, effective_plan
+from app.core.config import settings
+from app.core.premium import DEMO_USER_ID, PLAN_FREE, PLAN_PREMIUM, effective_plan
 from app.core.security import (
     create_access_token,
     decode_access_token,
@@ -44,21 +45,22 @@ def _init_db() -> None:
             )
             """
         )
-        # Demo account so the app can be tried without signing up.
-        conn.execute(
-            """
-            INSERT OR IGNORE INTO users (id, name, email, hashed_password, plan, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (
-                "usr-demo-01",
-                "Alex Morgan",
-                "alex@example.com",
-                get_password_hash("password123"),
-                "premium",
-                "2026-01-15T10:00:00Z",
-            ),
-        )
+        # Demo account so the app can be tried without signing up (local development only).
+        if settings.demo_account_enabled:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO users (id, name, email, hashed_password, plan, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    "usr-demo-01",
+                    "Alex Morgan",
+                    "alex@example.com",
+                    get_password_hash("password123"),
+                    "premium",
+                    "2026-01-15T10:00:00Z",
+                ),
+            )
         # Additive migrations (premium_until column, payments table).
         database.migrate(conn)
 
@@ -68,7 +70,12 @@ _init_db()
 
 def _get_user_by_email(email: str) -> Optional[sqlite3.Row]:
     with _connect() as conn:
-        return conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    # Outside development a stored demo account is treated as nonexistent, which
+    # blocks both its login and any token already issued to it.
+    if row and row["id"] == DEMO_USER_ID and not settings.demo_account_enabled:
+        return None
+    return row
 
 
 def _to_user_out(row: sqlite3.Row) -> UserOut:

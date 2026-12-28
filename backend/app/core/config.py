@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api"
     
+    # Deployment environment. Defaults to production, so forgetting to set it is safe.
+    ENVIRONMENT: str = Field(default="production", env="ENVIRONMENT")
+    RENDER: str = Field(default="", env="RENDER")  # set automatically by Render on its servers
+
     # Security
     # Signs login tokens. No default on purpose: it must come from backend/.env
     # (or the environment). Validated in model_post_init below; repr=False keeps
@@ -140,6 +144,11 @@ class Settings(BaseSettings):
     PREMIUM_PRICE: str = Field(default="9.00", env="PREMIUM_PRICE")
     PREMIUM_CURRENCY: str = Field(default="USD", env="PREMIUM_CURRENCY")
     PREMIUM_DURATION_DAYS: int = Field(default=30, env="PREMIUM_DURATION_DAYS")
+
+    @property
+    def demo_account_enabled(self) -> bool:
+        """The demo account's password is public: local development only, never on Render."""
+        return self.ENVIRONMENT.strip().lower() == "development" and not self.RENDER
 
     def model_post_init(self, __context) -> None:
         # Runs during Settings() construction, so the app refuses to start with
