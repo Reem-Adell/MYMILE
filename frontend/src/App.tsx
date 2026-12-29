@@ -474,15 +474,13 @@ function Home({
             </div>
             <div className="trust-row">
               <div className="avatars">
-                <span>A</span>
-                <span>M</span>
-                <span>J</span>
+                <span><Icon name="spark" size={15} /></span>
+                <span><Icon name="hotel" size={15} /></span>
+                <span><Icon name="bag" size={15} /></span>
               </div>
               <div>
-                <b>
-                  4.9 <span className="stars">★★★★★</span>
-                </b>
-                <small>Loved by 12,000+ happy travelers</small>
+                <b>AI-Powered Travel Planning</b>
+                <small>Stays and essentials matched to your trip</small>
               </div>
             </div>
           </div>
@@ -508,7 +506,7 @@ function Home({
               <div>
                 <small>Your plan is ready</small>
                 <strong>7 days in Egypt</strong>
-                <span className="match">98% match</span>
+                <span className="match">Matched to your trip</span>
               </div>
             </div>
             <div className="destination-tag">
