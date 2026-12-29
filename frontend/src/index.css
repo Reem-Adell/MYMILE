@@ -3408,4 +3408,9 @@ button.ex-product-buy { background: none; border: 0; padding: 0; text-align: lef
 /* Plan a Trip: trip description counter / error. */
 .char-count { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .char-count.bad { color: #c0392b; font-weight: 600; }
+.field .char-count { display: flex; } /* .field small would make it a block */
+.char-count > span { flex-shrink: 0; }
+/* Small screens: tall enough to show the whole example placeholder. */
+@media (max-width: 900px) { .field textarea { min-height: 124px; } }
+@media (max-width: 560px) { .field textarea { min-height: 220px; } }
 .required { color: #c0392b; font-style: normal; }

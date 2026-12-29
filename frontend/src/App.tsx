@@ -6,7 +6,7 @@ import editorLoginImage from "./imports/editor-login-egypt.jpg";
 import signupImage from "./imports/download__2_.jpg";
 import { AgGridHotelComparison } from "./components/AgGridHotelComparison";
 import { AgGridBudgetTable } from "./components/AgGridBudgetTable";
-import { PremiumCheckout } from "./components/PremiumCheckout";
+import { PremiumDemoActivation } from "./components/PremiumDemoActivation";
 import { SessionExpiredError } from "./services/payments";
 import { api, getStoredToken, getStoredUser, getErrorMessage, updateStoredUser } from "./services/api";
 import { TripPlan, Hotel, HotelOffers, Product, User, BudgetBreakdown, PremiumTerms, DestinationImage } from "./types";
@@ -926,10 +926,10 @@ function Planner({
                   aria-required="true"
                   aria-describedby="trip-description-help"
                   onBlur={() => setNotesTouched(true)}
-                  placeholder="e.g. A summer beach vacation with some city exploration, or a business trip with an important conference..."
+                  placeholder="e.g. A winter trip to Istanbul with sightseeing, outdoor activities, and local food experiences. I need a warm jacket, comfortable walking shoes, and travel accessories suitable for cold and rainy weather..."
                 />
                 <small id="trip-description-help" className={`char-count${notesTouched && notesError ? " bad" : ""}`}>
-                  {notesTouched && notesError ? notesError : "We use this to pick the right travel products."}
+                  {notesTouched && notesError ? notesError : "Describe your travel plans, activities, interests, and anything you may need to buy for your trip. MYMILE uses these details to recommend relevant travel products tailored to your destination, weather, and personal needs."}
                   <span>{notes.length}/{DESCRIPTION_MAX}</span>
                 </small>
               </label>
@@ -1953,6 +1953,7 @@ function Pricing({
   // Display only: the plan always comes from the backend (/auth/me).
   const userPlan: 'free' | 'premium' = authUser?.plan === 'premium' ? 'premium' : 'free';
   const durationDays = premiumTerms?.duration_days;
+  const [justActivated, setJustActivated] = useState(false);
   return (
     <main className="app-bg simple-page">
       <div className="page-intro">
@@ -2012,7 +2013,7 @@ function Pricing({
           </h2>
           <p>
             {premiumTerms
-              ? `One-time payment of ${formatPremiumPrice(premiumTerms)} (${premiumTerms.currency}) for ${durationDays} days of Premium. No subscription, no automatic renewal.`
+              ? `${durationDays} days of Premium. No subscription, no automatic renewal.`
               : plansError
                 ? "Premium pricing is unavailable right now. Please try again later."
                 : "Loading Premium pricing…"}
@@ -2021,16 +2022,24 @@ function Pricing({
             <div className="rounded-xl bg-white/90 border border-yellow-300 p-3 text-sm font-semibold text-gray-900">
               ✓ Premium active
               {authUser?.premium_until ? ` until ${formatExpiry(authUser.premium_until)}` : ""}
+              {justActivated && (
+                <p role="status" className="mt-1">
+                  Congratulations! Your MYMILE Premium access is now active. Enjoy all premium features!
+                </p>
+              )}
             </div>
           ) : !authUser ? (
-            <button className="btn btn-yellow full-btn" onClick={() => go("login")}>
-              Get Premium · {premiumTerms ? formatPremiumPrice(premiumTerms) : "$9"}/month
-            </button>
+            <div className="space-y-2">
+              <button className="btn btn-yellow full-btn" onClick={() => go("login")}>
+                Explore Premium Demo
+              </button>
+              <p className="text-sm font-semibold text-center">Hackathon Demo – No payment required.</p>
+            </div>
           ) : premiumTerms ? (
-            <PremiumCheckout
+            <PremiumDemoActivation
               refreshUser={refreshUser}
+              onActivated={() => setJustActivated(true)}
               onSessionExpired={onSessionExpired}
-              premiumUntilLabel={formatExpiry}
             />
           ) : null}
           {[

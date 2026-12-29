@@ -1,6 +1,9 @@
 import copy
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from typing import Dict, Any
+from app.api.routes.auth import require_user
+from app.schemas.auth_schema import UserOut
+from app.services import demo_premium
 from app.services.paypal_service import PaymentError, premium_terms
 
 router = APIRouter(prefix="/subscriptions", tags=["Subscriptions"])
@@ -64,6 +67,18 @@ async def get_plans() -> Dict[str, Any]:
         "auto_renew": False,
     })
     return plans
+
+
+@router.post("/activate-demo")
+def activate_demo_premium(current_user: UserOut = Depends(require_user)) -> Dict[str, Any]:
+    """Hackathon demo: activate Premium for the logged-in user, without payment.
+    Request bodies are intentionally NOT read: the account comes only from the
+    Bearer token, and the duration only from backend settings."""
+    try:
+        premium_until, activated = demo_premium.activate(current_user.id)
+    except PaymentError as exc:
+        raise HTTPException(status_code=exc.http_status, detail=exc.message)
+    return {"plan": "premium", "premium_until": premium_until, "already_active": not activated}
 
 
 @router.post("/upgrade")

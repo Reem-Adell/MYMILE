@@ -2,33 +2,114 @@
 
 > **Tagline:** *Your Smile, With You Every Mile.*
 
-MYMILE is an intelligent travel companion and specialized travel e-commerce platform built for modern travelers. Rather than presenting generic search listings or isolated chat responses, MYMILE deploys an **AI Agent architecture with multi-tool calling** to understand traveler purpose, date constraints, weather forecasts, verified accommodations, and financial budgets.
+**Live demo:** [mymile-frontend-eight.vercel.app](https://mymile-frontend-eight.vercel.app/)
 
-The platform balances comfort vs. cost, generates interactive comparison matrices using **AG Grid**, and recommends authentic travel gear via **Channel3**.
+MYMILE is an AI travel companion that turns a few trip details into one connected plan. An **AI agent with tool calling**, running on **Groq**, reads the traveler's description, checks the weather, chooses a matching hotel, and searches **Channel3** for products suited to that specific trip.
+
+Premium travelers can also balance the plan around a total budget and compare stays side by side in interactive **AG Grid** tables.
+
+> **Hackathon demo:** Premium can be activated for free. No payment or card details are required.
 
 ---
 
 ## 🌟 Key Capabilities & Highlights
 
-1. **AI Agent Multi-Tool Architecture:**
-   - Evaluates travel context (Tourism, Business, Umrah, Cultural exploration).
-   - Calls **Weather Tool** (Open-Meteo live meteorological data, no API key required).
-   - Calls **Hotel Tool** (Verified stays with location scores and amenities).
-   - Calls **Places Tool** (Curated cultural and historical landmarks).
-   - Calls **Product Discovery Tool** (Channel3 authentic gear with real prices and purchase links).
-   - Calls **Budget Optimizer Tool** (Multi-variable budget balancing).
+1. **AI Travel Planning (Groq):**
+   - Plans around destination, dates, group size, purpose (Tourism, Business, Umrah, Other), stay preference and the traveler's own description.
+   - Returns a trip summary, a recommended stay with the reasons it fits, and a personalized product selection.
+   - If the AI is unavailable, the plan is clearly labelled as non-AI instead of being presented as an AI result.
 
-2. **Required Sponsor Integrations:**
-   - **Channel3 (`https://www.channel3.ai/`):** Real-world travel essentials discovery engine. Recommends purpose-built travel gear (e.g. packable rain shells for Kyoto spring, Ihram towels and non-slip Tawaf slippers for Umrah, wide-brim sun hats for Giza Pyramids). Features live prices, authentic images, and verified partner purchase links.
-   - **AG Grid (`https://www.ag-grid.com/`):** Powers the **Premium Comparison Dashboard**. Displays an interactive Hotel Matrix and Multi-Category Expense Breakdown with sorting, filtering, column resizing, and dynamic budget recalculation when swapping hotels.
+2. **AI Travel Assistant:**
+   - Answers follow-up questions about the current trip, checks its weather, and can search for alternatives such as cheaper hotels.
+   - A suggested hotel can be applied to the trip in one click.
 
-3. **Subscription Tiers (Backend Enforced):**
-   - **Free Plan ($0):** AI-generated personalized itinerary, hotel recommendations with estimated prices, live weather insights, Channel3 product recommendations, and baseline expense estimates. *External hotel booking links and AG Grid budget optimization are gated.*
-   - **Premium Plan ($100/mo):** Unlocks the user budget input (e.g., *$1,500 for 5 days in Paris*), AI budget constraint balancing, verified hotel booking links, and the full interactive AG Grid comparison dashboard.
+3. **Hotel Recommendations:**
+   - Uses Google Hotels results through **SerpApi**: real hotels, ratings and listed prices for the traveler's dates.
+   - Without a SerpApi key, it uses a curated list for Cairo, Alexandria, Kyoto, Paris and Makkah, with prices marked as estimates. Other destinations show a placeholder with an estimated rate instead of a real hotel.
+   - MYMILE does not take bookings; Premium links lead to the provider's website.
 
-4. **Authentic E-commerce Experience:**
-   - Integrated shopping bag with real-time subtotal calculation.
-   - Partner site checkout navigation without fabricating checkout transactions.
+4. **Weather Integration:**
+   - Current conditions, a forecast of up to 7 days and a packing tip from **Open-Meteo**, with no API key required.
+
+5. **Personalized Travel Products (Channel3):**
+   - Trip-specific product picks plus a manual product search. See [Sponsor Integrations](#-sponsor-integrations).
+
+6. **Budget Optimization & Comparison (Premium):**
+   - Splits a total USD budget across the stay and spending categories, and updates it when the traveler switches hotels.
+
+7. **Accounts & Saved Trips:**
+   - Registration and login with hashed passwords and signed tokens. Account and Premium status are stored in PostgreSQL.
+   - Trip requests are saved per account in the browser and can be reopened; the five most recent are kept. Guests can plan trips without an account.
+
+---
+
+## 🤖 AI Integration: Groq
+
+MYMILE's AI features run on **Groq** using the **`openai/gpt-oss-120b`** model, through Groq's OpenAI-compatible API.
+
+| Feature | What Groq does |
+|---|---|
+| **Trip planning** | Interprets the trip description, chooses the best-fitting hotel, decides which products to search for, selects the relevant results and explains each choice |
+| **Travel assistant** | Answers questions about the trip and calls backend tools when it needs current information |
+
+The model works through function calling, with real backend tools:
+
+| Tool | Data source | Available in |
+|---|---|---|
+| `get_weather_forecast` | Open-Meteo | Planning, assistant |
+| `search_hotels` | Google Hotels via SerpApi, or the curated list | Planning, assistant |
+| `find_travel_products` | Channel3 | Planning |
+| `estimate_budget` | MYMILE budget service | Assistant (Premium) |
+
+**Safeguards**
+- The server fixes the destination, dates and plan tier, so the model cannot change them.
+- Hotels and products must come from tool results. The prompts forbid inventing prices, ratings or availability.
+- Tool calls, response time and output length are limited, and identical plan requests are cached for 24 hours by default.
+
+---
+
+## 🤝 Sponsor Integrations
+
+### Channel3 – Personalized Travel Products
+[Channel3](https://www.channel3.ai/) supplies every product shown in MYMILE.
+
+1. The AI reads the trip description, purpose, weather, trip length and shopping preference. For example, a winter city break may call for a warm jacket, while Umrah may call for a prayer mat.
+2. It runs up to six focused Channel3 searches per trip.
+3. The server removes off-topic results, then the AI picks suitable products and gives a short reason for each.
+4. Travelers can also search Channel3 directly from the Explore page.
+
+Names, images, prices and availability come from Channel3; there is no made-up fallback catalog. Everyone can see the recommendations, while **retailer links are a Premium feature**.
+
+### AG Grid – Premium Comparison Dashboard
+[AG Grid](https://www.ag-grid.com/) Community powers two Premium tables:
+- **Hotel comparison:** search and resize columns, and sort or filter by rating, nightly price and total. Nearby places and amenities are also shown. Choosing a hotel updates the trip and budget.
+- **Budget breakdown:** the amount, share and details of each spending category.
+
+---
+
+## ⭐ Free & Premium Plans
+
+| Feature | Free | Premium |
+|---|:---:|:---:|
+| AI travel planning and assistant | ✅ | ✅ |
+| Hotel recommendations and prices | ✅ | ✅ |
+| Weather forecast and packing tip | ✅ | ✅ |
+| Channel3 recommendations and product search | ✅ | ✅ |
+| Budget optimization and breakdown | – | ✅ |
+| AG Grid hotel comparison | – | ✅ |
+| Hotel booking links, when available | – | ✅ |
+| Channel3 retailer links, when available | – | ✅ |
+
+### Hackathon Demo Premium Activation
+**No real payment is required.** To try Premium:
+
+1. Create an account or log in.
+2. Open **Pricing** and click **Activate Premium Demo**.
+3. Premium starts immediately and lasts **30 days**. It remains active after refreshing the page or logging in again.
+
+The price on the pricing page is illustrative during the hackathon.
+
+**How it is protected:** activation requires a valid login and applies only to that account. The backend sets the duration and checks the plan on every request, so changing data in the browser cannot unlock Premium.
 
 ---
 
@@ -37,122 +118,107 @@ The platform balances comfort vs. cost, generates interactive comparison matrice
 ```mermaid
 flowchart TD
     subgraph Frontend ["Frontend (React 19 + TypeScript + Tailwind CSS)"]
-        UI["Figma Design System UI"]
-        AG1["AG Grid Hotel Comparison Table"]
-        AG2["AG Grid Budget Breakdown Table"]
-        Cart["Channel3 Shopping Cart Drawer"]
+        UI["Planner, Explore, Assistant, Pricing"]
+        AG["AG Grid Hotel & Budget Tables (Premium)"]
     end
 
     subgraph Backend ["Backend (FastAPI + Pydantic v2)"]
-        Main["FastAPI Router /api"]
-        Auth["Auth & Subscription Service (Free vs Premium)"]
-        
-        subgraph AgentEngine ["AI Travel Agent Core"]
-            Agent["Travel Planning Agent"]
-            ChatAgent["Conversational Travel Companion"]
+        API["REST API /api"]
+        Auth["Authentication & Premium Checks"]
+
+        subgraph AgentEngine ["AI Agent"]
+            Planner["Trip Planner"]
+            Chat["Travel Assistant"]
         end
-        
-        subgraph Tools ["Agent Tool Calling Suite"]
-            T_Weather["Weather Tool"]
-            T_Hotel["Hotel Search Tool"]
-            T_Places["Places & Attractions Tool"]
-            T_Product["Channel3 Product Tool"]
-            T_Budget["Budget Optimizer Tool"]
+
+        subgraph Tools ["Agent Tools"]
+            T_Weather["Weather"]
+            T_Hotel["Hotel Search"]
+            T_Product["Product Search"]
+            T_Budget["Budget Estimate"]
         end
     end
 
-    subgraph ExternalServices ["External Providers & Sponsor Ecosystem"]
-        S_C3["Channel3 AI Commerce API"]
-        S_AG["AG Grid Enterprise Community Engine"]
-        S_Weather["Open-Meteo Live API"]
-        S_LLM["Google Gemini / OpenAI LLM"]
+    subgraph External ["External Services"]
+        S_LLM["Groq (openai/gpt-oss-120b)"]
+        S_Weather["Open-Meteo"]
+        S_Hotel["SerpApi (Google Hotels)"]
+        S_C3["Channel3"]
+        DB[("Neon PostgreSQL")]
     end
 
-    UI --> Main
-    AG1 --> Main
-    AG2 --> Main
-    Main --> Auth
-    Main --> AgentEngine
-    Agent --> Tools
-    ChatAgent --> Tools
-
-    T_Weather --> S_Weather
-    T_Hotel --> Auth
-    T_Product --> S_C3
-    T_Budget --> AG2
+    UI --> API
+    AG --> API
+    API --> Auth
+    Auth --> DB
+    API --> AgentEngine
+    Planner --> Tools
+    Chat --> Tools
     AgentEngine --> S_LLM
+    T_Weather --> S_Weather
+    T_Hotel --> S_Hotel
+    T_Product --> S_C3
+    AgentEngine -. "plan cache" .-> DB
+    Tools -. "hotel and product cache" .-> DB
 ```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS 4, AG Grid Community 33, Axios |
+| **Backend** | Python 3.12, FastAPI, Uvicorn, Pydantic v2, HTTPX |
+| **Authentication** | JWT (`python-jose`), bcrypt password hashing (`passlib`) |
+| **Database** | PostgreSQL on Neon, accessed with `psycopg` 3 and a connection pool |
+| **AI** | Groq, `openai/gpt-oss-120b`, called through the `openai` Python SDK |
+| **External APIs** | Channel3 (products), SerpApi Google Hotels (hotels), Open-Meteo (weather), Wikipedia/Wikimedia (optional destination photos) |
+| **Deployment** | Vercel (separate frontend and backend projects), Neon |
 
 ---
 
 ## 📂 Project Directory Structure
 
 ```text
-mymile/
+MYMILE/
 │
-├── frontend/                              # React 19 + TypeScript + Tailwind CSS + AG Grid
+├── frontend/                              # React + TypeScript + Vite
+│   ├── public/                            # Favicon
 │   ├── src/
-│   │   ├── assets/                        # MYMILE branding logos and icons
-│   │   ├── imports/                       # High-resolution destination photography
+│   │   ├── assets/                        # MYMILE logo
+│   │   ├── imports/                       # Destination photography
 │   │   ├── components/
-│   │   │   ├── AgGridHotelComparison.tsx  # AG Grid Premium hotel matrix
-│   │   │   ├── AgGridBudgetTable.tsx      # AG Grid budget breakdown table
-│   │   │   └── ShoppingCartDrawer.tsx     # Channel3 shopping bag slide-over
-│   │   ├── services/
-│   │   │   └── api.ts                     # Axios client connecting all FastAPI endpoints
-│   │   ├── types/
-│   │   │   └── index.ts                   # Strict TypeScript contracts
-│   │   ├── App.tsx                        # Master application & view controller
-│   │   ├── index.css                      # Custom typography, animations & Tailwind v4
-│   │   └── main.tsx                       # React application root
+│   │   │   ├── AgGridHotelComparison.tsx  # Premium hotel comparison
+│   │   │   ├── AgGridBudgetTable.tsx      # Premium budget breakdown
+│   │   │   └── PremiumDemoActivation.tsx  # Hackathon demo activation
+│   │   ├── services/                      # API client, saved trips and view logic
+│   │   ├── types/index.ts                 # Shared TypeScript types
+│   │   ├── App.tsx                        # Main application and views
+│   │   ├── index.css                      # Styles
+│   │   └── main.tsx                       # React entry point
+│   ├── tests/                             # Frontend tests
 │   ├── package.json
 │   ├── vite.config.ts                     # Vite config with API proxy to port 8000
-│   ├── .env.example
-│   └── .env
+│   └── .env.example
 │
-├── backend/                               # Python 3.12 + FastAPI + Pydantic
+├── backend/                               # FastAPI application
 │   ├── app/
-│   │   ├── main.py                        # FastAPI application & health check
-│   │   ├── core/
-│   │   │   ├── config.py                  # Pydantic BaseSettings & environment loader
-│   │   │   └── security.py                # Password hashing & JWT token management
-│   │   ├── schemas/
-│   │   │   ├── auth_schema.py             # User register, login, subscription schemas
-│   │   │   ├── trip_schema.py             # Itinerary and AI planning request/responses
-│   │   │   ├── hotel_schema.py            # Hotel models (with booking link gating)
-│   │   │   ├── weather_schema.py          # Meteorological forecast models
-│   │   │   ├── product_schema.py          # Channel3 product & cart schemas
-│   │   │   └── budget_schema.py           # Multi-category budget optimization schemas
-│   │   ├── services/
-│   │   │   ├── weather_service.py         # Open-Meteo real-time weather integration
-│   │   │   ├── channel3_service.py        # Channel3 verified travel gear catalog & API
-│   │   │   ├── hotel_service.py           # Accommodations database & tier gating
-│   │   │   ├── places_service.py          # Tourist attractions & landmarks
-│   │   │   └── budget_service.py          # Multi-variable budget optimization algorithm
-│   │   ├── tools/
-│   │   │   ├── weather_tool.py            # Agent tool wrapper for weather
-│   │   │   ├── hotel_tool.py              # Agent tool wrapper for hotels
-│   │   │   ├── places_tool.py             # Agent tool wrapper for places
-│   │   │   ├── product_tool.py            # Agent tool wrapper for Channel3
-│   │   │   └── budget_tool.py             # Agent tool wrapper for budget
-│   │   ├── agents/
-│   │   │   ├── travel_agent.py            # Main Travel Planning Agent & Chat Companion
-│   │   │   └── prompts.py                 # Structured system prompts & instructions
-│   │   └── api/
-│   │       └── routes/
-│   │           ├── auth.py                # Authentication & user profile endpoints
-│   │           ├── trips.py               # AI trip planning and companion chat
-│   │           ├── weather.py             # Live weather forecast endpoint
-│   │           ├── hotels.py              # Hotel search endpoint
-│   │           ├── places.py              # Tourist places endpoint
-│   │           ├── products.py            # Channel3 product discovery endpoint
-│   │           ├── budget.py              # Budget optimization endpoint
-│   │           └── subscriptions.py       # Plan tiers & upgrade endpoints
+│   │   ├── main.py                        # Application entry point and health check
+│   │   ├── agents/                        # Groq client, agent loop, tools and prompts
+│   │   ├── api/routes/                    # REST endpoints
+│   │   ├── core/                          # Settings, database, security and Premium rules
+│   │   ├── schemas/                       # Pydantic request and response models
+│   │   ├── services/                      # Channel3, hotels, weather, budget, Premium demo
+│   │   └── tools/                         # Tool wrappers and maintenance scripts
+│   ├── tests/                             # Backend tests
 │   ├── requirements.txt
 │   ├── .env.example
-│   ├── .env
 │   └── README.md
 │
+├── run-mymile.bat                         # Starts both servers on Windows
+├── start-backend.bat
+├── start-frontend.bat
 └── README.md
 ```
 
@@ -161,94 +227,136 @@ mymile/
 ## 🚀 Setup & Local Execution Guide
 
 ### Prerequisites
-- **Python:** 3.10+ (Tested on Python 3.12)
-- **Node.js:** v18+ (Tested on Node.js v24.15)
-- **npm** or package manager
+- **Python** 3.12 (tested version)
+- **Node.js** 22.18 or newer, with npm
+- A **PostgreSQL** database, such as a free [Neon](https://neon.tech/) project
+
+The commands below use Windows PowerShell. On macOS or Linux, activate the virtual environment with `source venv/bin/activate` and copy files with `cp`.
 
 ---
 
 ### Step 1: Start the Backend (FastAPI)
 
-1. Open a terminal in the root directory:
+1. From the project root, create the environment and install dependencies:
    ```powershell
    cd backend
-   ```
-2. Activate the pre-configured virtual environment:
-   ```powershell
+   python -m venv venv
    .\venv\Scripts\activate
+   pip install -r requirements.txt
    ```
-3. Run the FastAPI development server:
+2. Create your configuration file:
    ```powershell
-   python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+   Copy-Item .env.example .env
    ```
-4. Access the interactive API documentation:
+3. In `backend/.env`, set at least `DATABASE_URL` and `SECRET_KEY`. Generate a secret key with:
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+4. Start the server. Missing database tables are created automatically:
+   ```powershell
+   python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-include .env
+   ```
+5. Check that it is running:
+   - **Health Check:** [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
    - **Swagger UI:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
    - **ReDoc:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-   - **OpenAPI Spec:** [http://127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json)
-   - **Health Check:** [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
 
 ---
 
 ### Step 2: Start the Frontend (React + Vite)
 
-1. Open a second terminal:
+1. Open a second terminal in the project root:
    ```powershell
    cd frontend
-   ```
-2. Start the Vite development server:
-   ```powershell
+   npm install
    npm run dev
    ```
-3. Open your browser at:
-   - **Application URL:** [http://localhost:5173](http://localhost:5173)
+2. Open [http://localhost:5173](http://localhost:5173).
+
+No frontend configuration is needed locally: Vite forwards `/api` requests to the backend on port 8000.
+
+**Windows shortcut:** after both setups are complete, `run-mymile.bat` starts the two servers together.
+
+---
+
+### Running the Tests
+
+```powershell
+# Backend (from backend/, with the virtual environment active)
+python -m unittest discover -s tests
+
+# Frontend (from frontend/)
+npm test
+npm run build
+```
+
+By default, backend tests use a temporary SQLite database and never use `DATABASE_URL`. Optional PostgreSQL compatibility tests run only when `MYMILE_TEST_DATABASE_URL` is set.
 
 ---
 
 ## 🔑 Environment Variables & API Configuration
 
-All configuration is managed cleanly through `.env` files. Both `backend/.env` and `frontend/.env` have been populated with safe defaults so the application runs immediately without requiring any paid API keys.
+Real values belong only in `.env` files or the hosting provider's settings. `.env` files are ignored by Git and must never be committed.
 
 ### Backend (`backend/.env`)
 
-| Variable Name | Purpose | Required? | Default / How to obtain |
+| Variable Name | Purpose | Required? | Notes |
 |---|---|---|---|
-| `GEMINI_API_KEY` | Google Gemini AI Model | Optional | [Google AI Studio](https://aistudio.google.com/) |
-| `OPENAI_API_KEY` | Alternative LLM provider | Optional | [OpenAI Platform](https://platform.openai.com/) |
-| `CHANNEL3_API_KEY` | Channel3 Commerce API | Optional | [Channel3 Developer Portal](https://www.channel3.ai/) (Pre-seeded with verified catalog fallback) |
-| `WEATHER_API_KEY` | Weather provider | Optional | Default uses Open-Meteo (100% free, real live weather, no key needed) |
-| `SECRET_KEY` | JWT token encryption | Yes | Pre-configured with hackathon development secret |
+| `DATABASE_URL` | PostgreSQL connection string | **Yes** | From your Neon project |
+| `SECRET_KEY` | Signs login tokens | **Yes** | At least 32 random characters |
+| `GROQ_API_KEY` | AI planning and assistant | For AI features | [Groq Console](https://console.groq.com/keys) |
+| `CHANNEL3_API_KEY` | Product recommendations and search | For products | [Channel3](https://www.channel3.ai/) |
+| `HOTEL_API_KEY` | Google Hotels results through SerpApi | Optional | [SerpApi](https://serpapi.com/manage-api-key); otherwise the curated list is used |
+| `BACKEND_CORS_ORIGINS` | Allowed frontend addresses, as a JSON list | When deployed | Defaults to the local Vite addresses |
+| `ENVIRONMENT` | `development` or `production` | Optional | Treated as production if unset |
+| `LLM_PROVIDER` | AI provider | Optional | Defaults to `groq` |
+| `GROQ_MODEL` | AI model | Optional | Defaults to `openai/gpt-oss-120b` |
+| `PREMIUM_DURATION_DAYS` | Length of Premium access | Optional | Defaults to `30` |
+| `PREMIUM_PRICE`, `PREMIUM_CURRENCY` | Price shown on the pricing page | Optional | Must be valid, otherwise demo activation is unavailable |
+| `WIKIMEDIA_CONTACT` | Enables destination photos | Optional | A contact address you are happy to share with Wikimedia |
+
+Open-Meteo needs no key. Advanced limits, timeouts and cache settings are described in [`backend/.env.example`](backend/.env.example).
+
+### Frontend (`frontend/.env`)
+
+| Variable Name | Purpose | Required? | Notes |
+|---|---|---|---|
+| `VITE_API_BASE_URL` | Backend API address, ending in `/api` | When deployed | Defaults to `/api`; read at build time |
+
+---
+
+## ☁️ Deployment
+
+MYMILE is deployed as two Vercel projects from this repository, with Neon PostgreSQL as the database.
+
+| Setting | Backend project | Frontend project |
+|---|---|---|
+| Root directory | `backend` | `frontend` |
+| Application | FastAPI (`app/main.py`) | Vite |
+| Build output | – | `dist` |
+| Key variables | `DATABASE_URL`, `SECRET_KEY`, `BACKEND_CORS_ORIGINS` and the API keys above | `VITE_API_BASE_URL` |
+
+Leave `ENVIRONMENT` unset or set it to `production` on the deployed backend. Rebuild the frontend after changing `VITE_API_BASE_URL`.
 
 ---
 
 ## 🎯 Hackathon Demonstration Walkthrough
 
-When demonstrating MYMILE to judges and attendees, follow this 5-minute showcase flow:
+1. **Create an account:** sign up from the landing page. The account starts on the Free plan.
 
-1. **Landing Page:**
-   - Highlight the Figma design, branding colors (Purple & Bright Yellow), and tagline *"Your Smile, With You Every Mile."*
-   - Point out the trust metric, destination preview, and quick access buttons.
+2. **Plan a trip:**
+   - Click **Plan a trip** and enter a destination, dates, travelers and purpose.
+   - Describe the trip, for example: *"A winter trip to Istanbul with sightseeing, outdoor activities, and local food experiences. I need a warm jacket and comfortable walking shoes."*
 
-2. **Step-by-Step Travel Planning:**
-   - Click **"Plan my trip"**.
-   - Input a destination: Try **Kyoto, Japan**, **Paris, France**, **Cairo, Egypt**, or **Makkah, Saudi Arabia** (for Umrah).
-   - In Step 3, show the **Premium Switch**: "Optimize around my budget" with a budget of `$4,500` or `$1,500`.
+3. **Explore the plan (Groq):** review the AI summary, the weather forecast, and the recommended stay with the reasons it was chosen.
 
-3. **Results Dashboard & AI Agent:**
-   - Show the **Live Meteorological Weather** retrieved in real time from Open-Meteo.
-   - Show the personalized **Handpicked Stay** and why it was matched.
-   - Expand the **Day-by-Day Itinerary** with exact times and cultural activities.
+4. **Travel essentials (Channel3):** see products matched to the description and destination, then try the product search.
 
-4. **Sponsor Feature 1: AG Grid Premium Comparison:**
-   - Click **"Compare all stays in AG Grid"**.
-   - Show sorting by nightly price, rating filter, and amenity tags.
-   - Click on an alternative hotel (e.g. *Piece Hostel Sanjo*): **Watch the remaining budget immediately recalculate from $0 to +$952 in real time!**
-   - Showcase the **AG Grid Multi-Category Expense Analytics table**.
+5. **Activate Premium:** open **Pricing** and click **Activate Premium Demo**. No payment is required.
 
-5. **Sponsor Feature 2: Channel3 E-commerce & Shopping Cart:**
-   - View recommended travel essentials matched to destination climate.
-   - Click **"+ Add to Cart"** on a Universal Adapter or Rain Shell.
-   - Open the **Travel Bag Drawer**, adjust quantities, and click **"Proceed to Partner Checkout ↗"** to showcase legitimate partner links.
+6. **Premium planning (AG Grid):**
+   - Plan another trip with **Optimize around my budget** switched on.
+   - Open the hotel comparison, choose a different stay and watch the budget update.
+   - Show the hotel booking and retailer links that Premium unlocks, where available.
 
-6. **Free vs. Premium Plan Toggle:**
-   - In the top header, click the **"PREMIUM PLAN"** badge to instantly toggle to **"FREE PLAN"**.
-   - Observe how hotel external booking links and AG Grid budget optimization are immediately disabled, proving strict backend-enforced tier governance.
+7. **Ask MYMILE:** ask the assistant for a cheaper hotel or packing advice for the trip.

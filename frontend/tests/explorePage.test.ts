@@ -66,3 +66,16 @@ test('"Tell us about your trip" is required, limited to 500 characters and count
 test('a new trip starts with an empty product search (nothing carried over)', () => {
   assert.ok(app.includes('<ProductSearch key={plan.trip_id}'));
 });
+
+test('Premium is activated through the demo endpoint, not PayPal', () => {
+  const demo = readFileSync(new URL('../src/components/PremiumDemoActivation.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /PremiumCheckout|PayPal/);
+  assert.ok(app.includes('<PremiumDemoActivation'));
+  assert.doesNotMatch(app, /One-time payment|Get Premium ·|\/month/);
+  assert.ok(app.includes('Explore Premium Demo'));
+  assert.ok(app.includes('Hackathon Demo – No payment required.'), 'shown to guests too');
+  assert.ok(app.includes('Congratulations! Your MYMILE Premium access is now active. Enjoy all premium features!'));
+  assert.ok(demo.includes('Activate Premium Demo'));
+  assert.ok(demo.includes('Hackathon Demo – No payment required.'));
+  assert.match(api, /apiClient\.post\('\/subscriptions\/activate-demo'\)/, 'sends no user id, plan or duration');
+});

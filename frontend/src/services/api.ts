@@ -176,8 +176,7 @@ export const api = {
   },
 
   // Subscriptions (public). The Premium entry carries price/currency/duration
-  // from backend settings. There is no upgrade call: Premium is only granted by
-  // the backend after a verified PayPal capture (see services/payments.ts).
+  // from backend settings.
   // Real photo of the destination (Wikipedia/Wikimedia Commons, verified and
   // cached by the backend). Resolves null when no verified photo exists.
   getDestinationImage: async (city: string, country: string): Promise<DestinationImage | null> => {
@@ -211,6 +210,13 @@ export const api = {
 
   getPlans: async () => {
     const res = await apiClient.get('/subscriptions/plans');
+    return res.data;
+  },
+
+  // Hackathon demo: Premium for the logged-in user, without payment. Sends no
+  // data: the backend takes the account from the token only.
+  activatePremiumDemo: async () => {
+    const res = await apiClient.post('/subscriptions/activate-demo');
     return res.data;
   },
 };
