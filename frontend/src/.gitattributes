@@ -1,0 +1,4 @@
+# Store app images as normal Git files, not Git LFS: Vercel builds from Git and
+# would otherwise publish the LFS pointer files instead of the images.
+*.png -filter -diff -merge -text
+*.jpg -filter -diff -merge -text
