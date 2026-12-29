@@ -1,6 +1,7 @@
 """The demo account (public password) must only work in local development."""
 from tests import _env  # noqa: F401  (must come before any `app.*` import)
 
+import os
 import tempfile
 import unittest
 import uuid
@@ -34,7 +35,8 @@ class DemoAccountTest(unittest.TestCase):
     def test_stored_account_and_old_tokens_are_blocked_in_production(self):
         token = self._login().json()["access_token"]
         self.assertEqual(self._me(token).status_code, 200)
-        for name, value in (("ENVIRONMENT", "production"), ("ENVIRONMENT", ""), ("RENDER", "true")):
+        for name, value in (("ENVIRONMENT", "production"), ("ENVIRONMENT", ""), ("RENDER", "true"),
+                            ("VERCEL", "1")):
             with self.subTest(name=name, value=value), mock.patch.object(settings, name, value):
                 self.assertEqual(self._login().status_code, 401)
                 self.assertEqual(self._me(token).status_code, 401)
@@ -48,6 +50,12 @@ class DemoAccountTest(unittest.TestCase):
             conn = database.connect()
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM users").fetchone()[0], 0)
             conn.close()
+
+    def test_hosting_variables_override_environment_development(self):
+        self.assertTrue(Settings().demo_account_enabled)  # local development
+        for name in ("RENDER", "VERCEL"):
+            with self.subTest(name=name), mock.patch.dict(os.environ, {"ENVIRONMENT": "development", name: "1"}):
+                self.assertFalse(Settings().demo_account_enabled)
 
     def test_unset_environment_means_production(self):
         self.assertEqual(Settings.model_fields["ENVIRONMENT"].default, "production")

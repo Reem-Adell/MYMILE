@@ -43,7 +43,10 @@ class Settings(BaseSettings):
     
     # Deployment environment. Defaults to production, so forgetting to set it is safe.
     ENVIRONMENT: str = Field(default="production", env="ENVIRONMENT")
-    RENDER: str = Field(default="", env="RENDER")  # set automatically by Render on its servers
+    # Set automatically by the hosting platform. VERCEL requires the project setting
+    # "Enable access to System Environment Variables".
+    RENDER: str = Field(default="", env="RENDER")
+    VERCEL: str = Field(default="", env="VERCEL")
 
     # Security
     # Signs login tokens. No default on purpose: it must come from backend/.env
@@ -147,8 +150,9 @@ class Settings(BaseSettings):
 
     @property
     def demo_account_enabled(self) -> bool:
-        """The demo account's password is public: local development only, never on Render."""
-        return self.ENVIRONMENT.strip().lower() == "development" and not self.RENDER
+        """The demo account's password is public: local development only, never when hosted."""
+        hosted = self.RENDER or self.VERCEL
+        return self.ENVIRONMENT.strip().lower() == "development" and not hosted
 
     def model_post_init(self, __context) -> None:
         # Runs during Settings() construction, so the app refuses to start with

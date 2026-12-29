@@ -47,6 +47,7 @@ os.environ["GROQ_API_KEY"] = ""
 os.environ["LLM_PROVIDER"] = "gemini"
 os.environ["ENVIRONMENT"] = "development"  # demo account available; production tests patch settings
 os.environ["RENDER"] = ""
+os.environ["VERCEL"] = ""
 os.environ["LLM_MODEL_NAME"] = ""
 os.environ["LOG_LEVEL"] = "WARNING"  # keep test output quiet; logging tests set their own level
 
